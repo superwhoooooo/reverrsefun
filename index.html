@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171522">
+  <title>reverrsefun — drop zone</title>
+  <style>
+    :root{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#f8f6ff;background:#171522;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 8%,#402262 0,transparent 36%),radial-gradient(ellipse at 88% 90%,#153d46 0,transparent 34%),#171522}
+    main{width:min(900px,calc(100% - 32px));margin:auto;padding:54px 0 64px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:64px}.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:-.04em}.logo{display:grid;width:36px;height:36px;place-items:center;border-radius:12px;background:#d9ff72;color:#22202e;font-size:20px;transform:rotate(-7deg)}.tag{padding:7px 11px;border:1px solid #ffffff20;border-radius:99px;color:#c7c1d5;font-size:11px}
+    .hero{text-align:center}.kicker{color:#d9ff72;font-size:11px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}.hero h1{margin:14px 0 12px;font-size:clamp(42px,8vw,76px);line-height:.98;letter-spacing:-.075em}.hero h1 span{color:#d9ff72}.intro{max-width:510px;margin:0 auto 30px;color:#b8b2c8;font-size:15px;line-height:1.7}
+    .drop{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;border:2px dashed #716a89;border-radius:24px;background:#ffffff08;transition:.18s}.drop.over{border-color:#d9ff72;background:#d9ff7210;transform:scale(1.01)}.icon{display:grid;width:58px;height:58px;place-items:center;margin-bottom:14px;border-radius:19px;background:#d9ff72;color:#242131;font-size:28px}.drop h2{margin:0;font-size:19px}.drop p{margin:8px 0 18px;color:#aaa4bb;font-size:13px}.button{border:0;border-radius:12px;padding:12px 18px;background:#d9ff72;color:#242131;font-weight:850;cursor:pointer}.button:hover{background:#e5ff9f;transform:translateY(-1px)}.note{margin:14px 0 0!important;font-size:11px!important;color:#827b92!important}
+    .files{margin-top:32px}.files-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.files-head h2{margin:0;font-size:15px}.muted{color:#928ba2;font-size:12px;font-weight:500}.clear{border:0;background:none;color:#c7c1d5;cursor:pointer;font:inherit;font-size:12px}.clear:hover{color:#ff9bba}.list{display:grid;gap:9px}.empty{padding:20px;border:1px solid #ffffff14;border-radius:14px;color:#928ba2;text-align:center;font-size:13px}.file{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #ffffff18;border-radius:14px;background:#ffffff08}.thumb{display:grid;width:42px;height:42px;flex:0 0 42px;overflow:hidden;place-items:center;border-radius:10px;background:#ffffff12;color:#d9ff72;font-size:10px;font-weight:850;text-transform:uppercase}.thumb img{width:100%;height:100%;object-fit:cover}.details{min-width:0;flex:1}.filename{overflow:hidden;margin:0 0 4px;font-size:13px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}.meta{margin:0;color:#928ba2;font-size:11px}.remove{width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:#aaa4bb;font-size:20px;cursor:pointer}.remove:hover{background:#ff9bba18;color:#ff9bba}footer{margin-top:42px;color:#766f85;font-size:11px;text-align:center}input{display:none}
+    @media(max-width:560px){main{padding-top:27px}.top{margin-bottom:48px}.tag{font-size:10px}.drop{min-height:245px;padding:20px}.hero h1{font-size:52px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top"><div class="brand"><span class="logo">r</span> reverrsefun</div><span class="tag">a tiny corner of chaos ✦</span></header>
+    <section class="hero">
+      <div class="kicker">file party time</div>
+      <h1>Drop stuff.<br><span>Have fun.</span></h1>
+      <p class="intro">Throw some files into the zone and watch them show up. Images get a preview; everything else gets its own little file badge.</p>
+      <div class="drop" id="drop" role="region" aria-label="Drop files here">
+        <div class="icon" aria-hidden="true">↧</div>
+        <h2>Drop your files here</h2>
+        <p>Any kind, any amount. Your browser can handle it.</p>
+        <button class="button" id="browse" type="button">Pick some files</button>
+        <p class="note">No upload. No account. Just local browser fun.</p>
+      </div>
+      <input id="picker" type="file" multiple>
+    </section>
+    <section class="files" aria-labelledby="files-heading">
+      <div class="files-head"><h2 id="files-heading">The pile <span class="muted" id="count">(0)</span></h2><button class="clear" id="clear" hidden>Clear pile</button></div>
+      <div class="list" id="list" aria-live="polite"><div class="empty">The pile is empty. Start the party above ✨</div></div>
+    </section>
+    <footer>Made for fun, by reverrsefun ✦</footer>
+  </main>
+  <script>
+    const picker=document.querySelector('#picker'),drop=document.querySelector('#drop'),list=document.querySelector('#list'),count=document.querySelector('#count'),clear=document.querySelector('#clear');
+    let files=[];
+    const size=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
+    function add(incoming){for(const f of incoming)if(!files.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))files.push(f);render()}
+    function render(){count.textContent=`(${files.length})`;clear.hidden=!files.length;if(!files.length){list.innerHTML='<div class="empty">The pile is empty. Start the party above ✨</div>';return}list.replaceChildren(...files.map((f,i)=>{const row=document.createElement('article');row.className='file';const thumb=document.createElement('div');thumb.className='thumb';if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='';thumb.append(img)}else thumb.textContent=f.name.includes('.')?f.name.split('.').pop().slice(0,5):'FILE';const details=document.createElement('div');details.className='details';const name=document.createElement('p');name.className='filename';name.textContent=f.name;name.title=f.name;const meta=document.createElement('p');meta.className='meta';meta.textContent=`${size(f.size)}${f.type?` · ${f.type}`:''}`;details.append(name,meta);const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',`Remove ${f.name}`);remove.onclick=()=>{files.splice(i,1);render()};row.append(thumb,details,remove);return row}))}
+    document.querySelector('#browse').onclick=()=>picker.click();picker.onchange=e=>{add(e.target.files);picker.value=''};clear.onclick=()=>{files=[];render()};
+    for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});for(const ev of ['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')});drop.addEventListener('drop',e=>add(e.dataTransfer.files));document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
+  </script>
+</body>
+</html>

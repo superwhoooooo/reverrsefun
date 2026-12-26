@@ -1,0 +1,11 @@
+{
+  "name": "reverse-speak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Record a sentence, hear it backwards, then try to say it backwards yourself.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "build": "node build.js"
+  }
+}
